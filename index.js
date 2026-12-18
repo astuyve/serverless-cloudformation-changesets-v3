@@ -1,7 +1,6 @@
 'use strict'
 
 const createChangeSet = require('./lib/createChangeSet')
-const setBucketName = require('serverless/lib/plugins/aws/lib/set-bucket-name')
 
 const changeSetPair = (params) => {
   if (!params) {
@@ -38,11 +37,16 @@ class ServerlessCloudFormationChangeSets {
       this.hooks = {
         'before:aws:deploy:deploy:updateStack': this.lockStackDeployment.bind(this),
         'aws:deploy:deploy:updateStack': () => Promise.resolve()
-          .then(setBucketName.setBucketName.bind(this))
+          .then(this.setBucketName.bind(this))
           .then(createChangeSet.createChangeSet.bind(this)),
         'after:aws:deploy:deploy:updateStack': this.unlockStackDeployment.bind(this)
       }
     }
+  }
+
+  setBucketName () {
+    return this.provider.getServerlessDeploymentBucketName()
+      .then((bucketName) => { this.bucketName = bucketName })
   }
 
   lockStackDeployment () {

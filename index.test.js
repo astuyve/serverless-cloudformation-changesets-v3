@@ -6,7 +6,6 @@ const createChangeSet = require('./lib/createChangeSet')
 const expect = require('chai').expect
 const Serverless = require('serverless/lib/serverless')
 const ServerlessCloudFormationChangeSets = require('./index')
-const setBucketName = require('serverless/lib/plugins/aws/lib/set-bucket-name')
 const sinon = require('sinon')
 
 describe('ServerlessCloudFormationChangeSets', () => {
@@ -105,30 +104,33 @@ describe('ServerlessCloudFormationChangeSets', () => {
   })
 
   describe('hooks', () => {
+    let getBucketNameStub
+
     beforeEach(() => {
-      sinon.stub(setBucketName, 'setBucketName').resolves()
+      getBucketNameStub = sinon
+        .stub(serverlessChangeSets.provider, 'getServerlessDeploymentBucketName').resolves('deployment-bucket')
       sinon.stub(createChangeSet, 'createChangeSet').resolves()
     })
 
     afterEach(() => {
-      setBucketName.setBucketName.restore()
+      getBucketNameStub.restore()
       createChangeSet.createChangeSet.restore()
     })
 
-    it('should load deployment bucket name', () => {
+    it('should load deployment bucket name', () =>
       serverlessChangeSets.hooks['aws:deploy:deploy:updateStack']().then(() => {
-        sinon.assert.calledOnce(setBucketName.setBucketName)
-        sinon.assert.calledOn(setBucketName.setBucketName, serverlessChangeSets)
+        sinon.assert.calledOnce(getBucketNameStub)
+        expect(serverlessChangeSets.bucketName).to.equal('deployment-bucket')
       })
-    })
+    )
 
-    it('should call createChangeSet', () => {
+    it('should call createChangeSet', () =>
       serverlessChangeSets.hooks['aws:deploy:deploy:updateStack']().then(() => {
         sinon.assert.calledOnce(createChangeSet.createChangeSet)
         sinon.assert.calledOn(createChangeSet.createChangeSet, serverlessChangeSets)
-        sinon.assert.callOrder(setBucketName.setBucketName, createChangeSet.createChangeSet)
+        sinon.assert.callOrder(getBucketNameStub, createChangeSet.createChangeSet)
       })
-    })
+    )
 
     it('should prevent regular deployment', () => {
       serverlessChangeSets.hooks['before:aws:deploy:deploy:updateStack']()
