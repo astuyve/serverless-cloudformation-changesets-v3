@@ -6,6 +6,7 @@ Serverless framework plugin to create CloudFormation ChangeSets. Originally [for
 - Supports Serverless v3 new params
 - Removed Serverless@1.89 dependency and specified peer dependency on Serverless ^3.0
 - Removed dependency on Lodash
+- Supports [osls](https://github.com/oss-serverless/osls) v3 and v4 (AWS SDK v3 client when the provider offers it)
 
 ## Installation
 
