@@ -27,10 +27,10 @@ class ServerlessCloudFormationChangeSets {
     this.provider = this.serverless.getProvider('aws')
 
 
-    if (options.param) {
-      const { requireChangeSet, changeSetName } = changeSetPair(options.param)
-      this.options.requireChangeSet = requireChangeSet
-      this.options.changeSetName = changeSetName
+    const pair = changeSetPair(options.param)
+    if (pair) {
+      this.options.requireChangeSet = pair.requireChangeSet
+      this.options.changeSetName = pair.changeSetName
     }
 
     if (this.options.requireChangeSet) {

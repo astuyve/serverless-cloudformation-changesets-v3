@@ -93,6 +93,16 @@ describe('ServerlessCloudFormationChangeSets', () => {
 
     it('should have hooks', () => expect(serverlessChangeSets.hooks).to.be.not.empty)
 
+    it('should ignore unrelated params', () => {
+      const serverlessChangeSets = new ServerlessCloudFormationChangeSets(serverless, {
+        stage: 'dev',
+        region: 'us-east-1',
+        param: ['foo=bar']
+      })
+      expect(serverlessChangeSets.options.requireChangeSet).to.be.undefined
+      expect(serverlessChangeSets.hooks).to.be.undefined
+    })
+
     it('should have no hooks if changset options are not defined', () => {
       const options = {
         stage: 'dev',
